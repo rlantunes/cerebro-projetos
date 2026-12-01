@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cérebro de projetos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: curious, alive, a personal map of a busy mind
+   IDEA: an anatomical 3D brain; each lobe holds one area of work, each project is a neuron
+   PICTURE: rotating point-cloud brain with gyri, cerebellum and brainstem, neurons with dendrites, axons carrying impulses
+   COLOUR and TYPE: night ground, tissue pink, five lobe colours, gold synapses; Sora
+   LAYOUT: title + lobe chips, brain full width with detail panel beside or below, lobe list after */
+:root{color-scheme:dark;--bg:#09070f;--bg2:#141120;--ink:#f1eefa;--mute:#a59fbd;--line:#29243d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+header.band{padding-bottom:10px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:800}
+.sub{color:var(--mute);margin:0;max-width:64ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:600 14px Sora,sans-serif;cursor:pointer}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.chip small{font-weight:400;color:var(--mute);font-size:13px}
+.chip[aria-pressed=false]{opacity:.4}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 330px;border-block:1px solid var(--line)}
+.fig{position:relative;height:74vh;min-height:520px;max-height:860px;touch-action:none;cursor:grab;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#1e1530 0%,#0e0a18 45%,var(--bg) 75%)}
+.fig.grab{cursor:grabbing}.fig.hov{cursor:pointer}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.labs{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;padding:3px 9px;border-radius:10px;background:rgba(9,7,15,.78);border:1px solid var(--c);color:#fff;display:none;will-change:transform}
+.lab.lobe{border:0;background:none;color:var(--c);font-weight:600;font-size:14px;text-shadow:0 0 6px #000,0 0 12px #000;padding:0}
+.lab.sel{font-weight:600;font-size:14px;box-shadow:0 0 14px var(--c)}
+.hint{position:absolute;left:16px;bottom:12px;right:16px;font-size:13px;color:var(--mute);pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+aside{background:var(--bg2);border-inline-start:1px solid var(--line);padding:24px;overflow:auto;max-height:860px}
+aside .cat{font-size:13px;font-weight:600;color:var(--c)}
+aside h2{font-size:24px;line-height:1.15;margin:6px 0 10px}
+aside p{margin:0 0 14px;color:#d6d1e8}
+aside h3{font-size:14px;margin:18px 0 8px;color:var(--mute);font-weight:600}
+.links{display:flex;flex-direction:column;gap:6px}
+.lk{display:flex;gap:10px;align-items:center;text-align:start;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:14px Sora,sans-serif;cursor:pointer}
+.lk:hover{background:#1f1a30}
+.lk i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.lk small{display:block;color:var(--mute);font-size:13px}
+.back{margin-top:18px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);font:600 14px Sora,sans-serif;cursor:pointer}
+.lobes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px}
+.lobes h2{font-size:18px;margin:0;display:flex;gap:10px;align-items:center}
+.lobes h2 i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.lobes .fn{color:var(--mute);font-size:14px;margin:2px 0 8px}
+.lobes ul{list-style:none;margin:0;padding:0}
+.lobes li button{width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:15px Sora,sans-serif;padding:11px 0;min-height:44px;cursor:pointer}
+.lobes li button:hover{color:var(--c)}
+footer{color:var(--mute);font-size:13px}
+.op{border:1px solid var(--line);border-radius:14px;padding:14px;margin:4px 0 6px;background:#0f0c19}
+.op h3{margin:0 0 8px!important;color:var(--ink)!important}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0 4px}
+.pipe span{height:6px;border-radius:3px;background:#2a2540}.pipe span.on{background:var(--c);box-shadow:0 0 6px var(--c)}
+.pl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.op p{margin:10px 0 0}
+.st{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;background:var(--c);color:#0b0912}
+a.open{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 14px;border-radius:12px;background:var(--c);color:#0b0912;font-weight:600;font-size:15px;text-decoration:none;margin-top:8px}
+a.open small{display:block;font-weight:400;font-size:13px;opacity:.85}
+a.open.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+a.open:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.card{position:absolute;left:12px;right:12px;bottom:40px;max-width:420px;background:rgba(15,12,25,.95);border:1px solid var(--c);border-radius:16px;padding:14px 16px;display:none;box-shadow:0 8px 30px rgba(0,0,0,.6);cursor:auto}
+.card.show{display:block}
+.card h4{margin:8px 0 2px;font-size:18px;line-height:1.2}
+.card p{margin:0;font-size:14px;color:#d6d1e8}
+.card .row{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.card .row>*{flex:1 1 150px}
+.card .more{min-height:48px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:600 14px Sora,sans-serif;margin-top:8px;cursor:pointer}
+.card .x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
+@media(min-width:861px){.card{display:none!important}}
+.fig:has(.card.show) .hint{display:none}
+@media(max-width:600px){.chip small{display:none}.chip{min-height:40px;font-size:13px;padding:0 12px}}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}aside{border-inline-start:0;border-top:1px solid var(--line);max-height:none}.fig{height:62vh;min-height:430px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>O cérebro dos seus projetos</h1>
+  <p class="sub">Um cérebro em 3D: cada lobo guarda uma área do seu trabalho e cada projeto é um neurônio. Os axônios dourados ligam projetos de áreas diferentes que têm algo em comum.</p>
+  <div class="chips" id="chips"></div>
+</header>
+<section class="stage">
+  <div class="fig" id="fig"><canvas id="cv"></canvas><div class="labs" id="labs"></div><div class="load" id="load">Montando o cérebro…</div><div class="card" id="card"></div><div class="hint">Arraste para girar · pinça para zoom · neurônios com anel pulsando já podem ser abertos</div></div>
+  <aside id="panel"></aside>
+</section>
+<section class="band"><div class="lobes" id="lobes"></div></section>
+<footer class="band">Mapa criado a partir do índice de projetos salvo em 1 de dezembro de 2026. A divisão por lobos é simbólica, inspirada na função de cada região.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const CATS={
+  sw:{n:'Software e apps',c:'#5b8cff',lobe:'front',ln:'Lobo frontal',fn:'Planejamento e lógica'},
+  iot:{n:'IoT e casa',c:'#2fd3c4',lobe:'par',ln:'Lobo parietal',fn:'Espaço e sentidos: o mundo físico'},
+  yt:{n:'YouTube e conteúdo',c:'#ff6b8b',lobe:'occ',ln:'Lobo occipital',fn:'Visão: vídeo e imagem'},
+  vida:{n:'Trabalho e vida',c:'#b18cff',lobe:'temp',ln:'Lobo temporal',fn:'Memória e linguagem'},
+  biz:{n:'Negócios e clientes',c:'#ffb547',lobe:'cer',ln:'Cerebelo',fn:'Coordenação e execução'}
+};
+const P=[
+ ['mercado','App mercado financeiro','sw','Aplicação de gestão de risco e controle de entradas e saídas no mercado financeiro, buscando mais assertividade.'],
+ ['robo','Robô trading B3','sw','Robô de day trade em mini-índice e mini-dólar, em Python com MetaTrader 5 e alertas ESP32 para Telegram. Em modo demo.'],
+ ['multi','App multitracks','sw','App próprio de multitracks, click, guia, cifras e escala para a equipe de música, inspirado no CueWee.'],
+ ['fire','Launcher Fire TV','sw','Launcher próprio em Kotlin para a Amazon Fire TV Stick HD, feito com Claude Code no MacBook.'],
+ ['dash','Dashboard unificado','sw','SaaS que reúne num só painel Alexa, UniFi, ESP, Starlink e luzes inteligentes.'],
+ ['corte','Cortador por tópico','sw','Sistema que corta automaticamente um vídeo do YouTube em clipes por tópico discutido.'],
+ ['msaas','Micro-SaaS emagrecimento','sw','Software no nicho de emagrecimento e vida saudável.'],
+ ['telecom','TelecomPro','sw','Marketplace para profissionais de telecomunicações.'],
+ ['fly','FlySmart AI','sw','Projeto Viaje com Milhas.'],
+ ['adblock','ESP32 bloqueador','iot','ESP32 que bloqueia publicidade via DNS para todos os aparelhos do Wi-Fi.'],
+ ['iot','ESP-01S e UniFi','iot','Automação com módulos ESP e configuração da rede UniFi.'],
+ ['home','Immich e VPN','iot','Infraestrutura self-hosted em casa: Immich, acesso remoto e VPN.'],
+ ['casa','Projeto casa 10x25','iot','Projetos elétrico, hidráulico e de telecom para uma casa em terreno 10x25 m, com sala técnica e rack UniFi.'],
+ ['ford','Ford Focus OBD2','iot','Ford Focus 1.6 TDCi 2006 que não liga; ideia de diagnóstico com ESP32 e OBD2.'],
+ ['canal','Meu canal YouTube','yt','Canal pessoal com o objetivo de ganhar seguidores e começar a monetizar.'],
+ ['dark','Canal dark infantil','yt','Canal YouTube infantil com vídeos diários em vários idiomas, produzidos por agentes de IA.'],
+ ['serie','Séries IA Instagram','yt','Página no Instagram em italiano no modelo Séries que Viciam.'],
+ ['curso','Curso Claude Mastery','yt','Curso completo sobre Claude.ai focado em gerar renda, do básico ao avançado.'],
+ ['biblia','Estudo bíblico 365','yt','Estudo bíblico diário de 365 dias, detalhado e fácil de entender.'],
+ ['info','Infoproduto emagrecimento','yt','Infoproduto para vender na Hotmart, Braip e Kiwify.'],
+ ['escola','Escola de italiano online','yt','Escola de idiomas online por assinatura na Kiwify ou Hotmart: italiano para brasileiros, do zero ao B1.'],
+ ['placas','Placas QR/NFC','biz','Placas QR/NFC pagas para avaliações no Google; prospects em Rivergaro e San Nicolò.'],
+ ['bowling','Bowling Piacenza','biz','Ajuda ao amigo dono do Bowling Piacenza: avaliações, placas, site novo e repositório.'],
+ ['kf','KF Restauri','biz','KF Restauri e Servizi: Google Business, placas de avaliação e site.'],
+ ['gov','Fornecedor governo','biz','Virar fornecedor do governo brasileiro via pregão eletrônico, com sistema de automação.'],
+ ['pisos','Partita IVA pisos','biz','Estudo para abrir partita IVA em Piacenza como instalador de pisos.'],
+ ['dc','Data center EUA','vida','Vagas de Data Center Infrastructure nos EUA, só empresas que patrocinam visto.'],
+ ['carp','Carpinteiro H-2B','vida','Currículo e candidatura à vaga de carpinteiro H-2B em Marlboro, NY.'],
+ ['apleona','Apleona x Valtellina','vida','Comparação de crescimento, salário e benefícios entre as duas empresas.'],
+ ['casal','Apto Casalpusterlengo','vida','Compra de apartamento de 90 a 100 m², reformado e com fotovoltaico.'],
+ ['piac','Aluguel Piacenza','vida','Busca de apartamento para alugar em Piacenza.'],
+ ['terreno','Terreno Cabreúva','vida','Valor de mercado de um terreno de 3000 m² no Cururu, Cabreúva.'],
+ ['fiscal','Fiscal Brasil-Itália','vida','Saída fiscal do Brasil, MEI e aluguel da casa no Brasil.'],
+ ['voo','Voo Milão-GRU','vida','Viagem de Milão para Guarulhos com assento de espaço extra.']
+];
+const X=[
+ ['robo','mercado','mercado financeiro'],['robo','adblock','ESP32'],['ford','adblock','ESP32'],['robo','iot','ESP e alertas'],
+ ['dash','iot','UniFi e ESP'],['dash','home','infraestrutura de casa'],['casa','iot','rack UniFi'],['home','iot','rede de casa'],
+ ['info','msaas','nicho emagrecimento'],['canal','corte','cortes de vídeo'],['dark','serie','conteúdo feito com IA'],['canal','dark','YouTube'],
+ ['curso','canal','conteúdo sobre IA'],['placas','bowling','placas QR/NFC'],['placas','kf','placas QR/NFC'],['bowling','kf','sites e Google Business'],
+ ['fiscal','pisos','abrir atividade na Itália'],['fiscal','gov','MEI no Brasil'],['telecom','dc','carreira em telecom'],['apleona','dc','carreira'],
+ ['carp','dc','vagas nos EUA'],['carp','pisos','trabalho com madeira'],['casal','piac','moradia na Itália'],['fly','voo','viagem com milhas'],['fire','dash','casa conectada'],['escola','info','venda na Kiwify/Hotmart'],['escola','curso','curso online'],['escola','fiscal','MEI no Brasil']
+];
+const STG=['Ideia','Planejamento','Desenvolvimento','Protótipo','No ar'];
+const A='https://claude.ai/artifact/';
+const S={
+ mercado:[1,'Requisitos definidos: calculadora de risco, diário de trades e mercado em tempo real.'],
+ robo:[3,'Rodando em modo demo no MetaTrader 5, com alertas pelo Telegram.'],
+ multi:[2,'Em desenvolvimento no Claude Code, com o Supabase "louvor-studio".'],
+ fire:[2,'Desenvolvimento em 12 fases; já na fase 6 (Android Studio).',[['Fase 6: Android Studio no Mac',A+'WjQz1HGaqYk8RnQDKGxboV','Guia']]],
+ dash:[2,'Expandindo o painel Node.js do UCG Ultra.'],
+ corte:[1,'Requisito principal: nunca cortar um tópico no meio.'],
+ msaas:[2,'Protótipo do CheckFit iniciado.'],
+ telecom:[2,'Node.js, React, PostgreSQL e Docker.'],
+ fly:[3,'Protótipo completo: busca, Price AI, calendário de tarifas e calculadora de milhas.'],
+ adblock:[1,'Planejado para a rede Starlink na Itália.'],
+ iot:[4,'Relé ESP-01S ligando o PC pela Alexa; ESP32 com radar de voos.'],
+ home:[4,'Immich no Windows com acesso remoto via Tailscale.'],
+ casa:[1,'Projetos elétrico, hidráulico e de telecom em documento.',[['Projeto completo da casa',A+'5c1G3T4FK8x8vD38vSYPJt','Documento']]],
+ ford:[1,'Carro no mecânico; suspeita na bomba. App de diagnóstico ainda no papel.'],
+ canal:[4,'Publicando Shorts de recortes políticos.',[['Recortes Políticos em Foco','https://www.youtube.com/@RecortesPoliticosemFoco','Canal no YouTube'],['Análise do canal',A+'TXrnxgnZueHR1f3tRsSVpa','Documento']]],
+ dark:[2,'Canal Pingo: agentes de IA produzindo no Mac.',[['Escritório do Canal Pingo',A+'LSKUS3NWEyoAXnLYygahLY','Painel dos agentes'],['Plano de produção',A+'EUeLtoA1Fgtw4AbuM9QSYD','Quadro']]],
+ serie:[2,'Landing page e primeiro episódio prontos.',[['Landing page Tu Decidi',A+'2FANQRNYxxEbrZAVqf6MQ5','Design'],['Episódio 1: Le chiavi della suocera',A+'Q27oMW7csJrBFRxDzpHXyg','Roteiro']]],
+ curso:[2,'Manual em produção, dividido em PDFs por módulo.'],
+ biblia:[2,'180 de 365 dias entregues (volumes 1 a 6, Gênesis a Deuteronômio).'],
+ info:[0,'Ideia de negócio, ainda sem produto.'],
+ escola:[1,'Plano completo e projeção de 12 meses prontos; próximo passo: conta na Kiwify e gravação do Mês 1.',[['Plano completo da escola',A+'FU12a4nTG6rVmK2zPxw7ZQ','Documento'],['Projeção financeira 12 meses',A+'7ETEkYDTZaFXZPuozaCoUY','Planilha']]],
+ placas:[4,'Placas prontas e propostas para dois clientes.',[['Placa E.Brush San Nicolò',A+'TwfhhsUacDhoL6cAeFFjti','Design'],["Placa L'Angolo del Caffè",A+'PQ1EysVRQpNDM8NUNAc9Fs','Design'],['Proposta E.Brush (PT)',A+'4JCQ8qfbid1P4c6qiakiet','Apresentação'],["Proposta L'Angolo del Caffè (PT)",A+'CeBEWaZBzVmANJ5BPhGiB5','Apresentação']]],
+ bowling:[3,'Site em prévia online e estratégia de avaliações apresentada.',[['Site do Bowling (prévia)','https://rlantunes.github.io/bowling-piacenza-preview/','Site no ar'],['Página Bowling Piacenza',A+'EE82KTGpHHppgXzdmNd8za','Página'],['Estratégia de avaliações',A+'5iTsTkR3A89M98LDzJpKZJ','Apresentação']]],
+ kf:[3,'Site em prévia online, falta domínio e link de avaliação.',[['Site da KF Restauri (prévia)','https://rlantunes.github.io/kf-restauri-servizi-preview/','Site no ar']]],
+ gov:[2,'Scanner de pregões com avisos e planilha pelo Telegram.'],
+ pisos:[1,'Simulação de custos, INPS e faturamento.'],
+ dc:[null,'Busca de vagas em andamento.'],carp:[null,'Currículo e candidatura preparados.'],apleona:[null,'Comparação feita.'],
+ casal:[null,'Busca de apartamento em andamento.'],piac:[null,'Busca de aluguel em andamento.'],terreno:[null,'Avaliação do terreno pedida.'],
+ fiscal:[null,'Decisão sobre a saída fiscal em aberto.'],voo:[null,'Viagem em planejamento.']
+};
+const ck=Object.keys(CATS);
+const on=Object.fromEntries(ck.map(k=>[k,true]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=P.map(([id,label,cat,desc])=>{const o=S[id]||[null,''];return{id,label,cat,desc,st:o[0],note:o[1],links:o[2]||[]}});
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+const panel=document.getElementById('panel'),fig=document.getElementById('fig'),labs=document.getElementById('labs');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let sel=null,L=[];
+const nb=id=>L.filter(l=>l.a===id||l.b===id).map(l=>({n:l.a===id?l.B:l.A,l}));
+
+/* ---------- panel, chips, list (work even without 3D) ---------- */
+const lnk=(l,i)=>'<a class="open'+(i?' sec':'')+'" href="'+esc(l[1])+'" target="_blank" rel="noopener"><span>'+esc(l[0])+'<small>'+esc(l[2])+'</small></span><span aria-hidden="true">↗</span></a>';
+const stl=n=>n.st==null?'Em andamento':STG[n.st];
+function opBox(n){
+  let h='<div class="op" style="--c:'+CATS[n.cat].c+'"><h3>Em operação</h3>';
+  if(n.st!=null)h+='<div class="pipe">'+STG.map((_,i)=>'<span class="'+(i<=n.st?'on':'')+'"></span>').join('')+'</div><div class="pl"><span>Ideia</span><span style="color:var(--c);font-weight:600">'+STG[n.st]+'</span><span>No ar</span></div>';
+  h+='<p>'+esc(n.note)+'</p>'+n.links.map(lnk).join('');
+  if(!n.links.length)h+='<p class="pl" style="display:block">Ainda não tem uma versão para abrir online. Quando tiver, o link aparece aqui.</p>';
+  return h+'</div>'}
+const card=document.getElementById('card');
+['pointerdown','pointerup','pointermove','wheel'].forEach(t=>card.addEventListener(t,e=>e.stopPropagation()));
+card.addEventListener('click',e=>{if(e.target.closest('.x'))pick(null);else if(e.target.closest('.more'))panel.scrollIntoView({behavior:'smooth',block:'start'})});
+function showCard(){
+  if(!sel){card.classList.remove('show');return}
+  const n=sel;card.style.setProperty('--c',CATS[n.cat].c);
+  card.innerHTML='<button class="x" aria-label="Fechar">×</button><span class="st">'+esc(stl(n))+'</span><h4>'+esc(n.label)+'</h4><p>'+esc(n.note)+'</p><div class="row">'+(n.links.length?lnk(n.links[0],0):'')+'<button class="more">Ver detalhes'+(n.links.length>1?' e mais '+(n.links.length-1)+' link'+(n.links.length>2?'s':''):'')+'</button></div>';
+  card.classList.add('show')}
+function showPanel(){showCard();
+  if(!sel){
+    const top=N.map(n=>[n,L.filter(l=>l.x&&(l.a===n.id||l.b===n.id)).length]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    panel.innerHTML='<div class="cat" style="--c:#e7a9bd">Visão geral</div><h2>'+N.length+' neurônios, '+X.length+' sinapses entre áreas</h2><p>Cada lobo guarda uma área. Gire o cérebro para ver os dois hemisférios e o cerebelo, embaixo e atrás.</p><h3>Regiões</h3><div class="links">'+
+      ck.map(k=>'<button class="lk" data-lobe="'+k+'" style="--c:'+CATS[k].c+'"><i></i><span>'+esc(CATS[k].ln)+' · '+esc(CATS[k].n)+'<small>'+esc(CATS[k].fn)+'</small></span></button>').join('')+
+      '</div><h3>Dá para abrir agora</h3><div class="links">'+N.filter(n=>n.links.length).map(n=>'<button class="lk" data-id="'+n.id+'" style="--c:'+CATS[n.cat].c+'"><i></i><span>'+esc(n.label)+'<small>'+esc(n.links[0][2])+(n.links.length>1?' e mais '+(n.links.length-1):'')+'</small></span></button>').join('')+'</div><h3>Mais conectados</h3><div class="links">'+top.map(([n,c])=>'<button class="lk" data-id="'+n.id+'" style="--c:'+CATS[n.cat].c+'"><i></i><span>'+esc(n.label)+'<small>'+c+' sinapses com outras áreas</small></span></button>').join('')+'</div>';
+    return}
+  const C=CATS[sel.cat],ns=nb(sel.id);
+  const xs=ns.filter(o=>o.l.x),same=N.filter(n=>n.cat===sel.cat&&n!==sel);
+  panel.innerHTML='<div class="cat" style="--c:'+C.c+'">'+esc(C.ln)+' · '+esc(C.n)+'</div><h2>'+esc(sel.label)+'</h2><p>'+esc(sel.desc)+'</p>'+opBox(sel)+
+    (xs.length?'<h3>Sinapses com outras áreas</h3><div class="links">'+xs.map(({n,l})=>'<button class="lk" data-id="'+n.id+'" style="--c:'+CATS[n.cat].c+'"><i></i><span>'+esc(n.label)+'<small>'+esc(l.why)+'</small></span></button>').join('')+'</div>':'')+
+    '<h3>Na mesma região</h3><div class="links">'+same.map(n=>'<button class="lk" data-id="'+n.id+'" style="--c:'+C.c+'"><i></i><span>'+esc(n.label)+'</span></button>').join('')+'</div><button class="back" data-id="">Ver o cérebro inteiro</button>';
+}
+const chipsEl=document.getElementById('chips');
+function chips(){chipsEl.innerHTML=ck.map(k=>'<button class="chip" data-k="'+k+'" aria-pressed="'+on[k]+'" style="--c:'+CATS[k].c+'"><i></i>'+esc(CATS[k].n)+' <small>'+esc(CATS[k].ln)+'</small></button>').join('')}
+document.getElementById('lobes').innerHTML=ck.map(k=>'<div style="--c:'+CATS[k].c+'"><h2><i></i>'+esc(CATS[k].ln)+'</h2><div class="fn">'+esc(CATS[k].n)+' · '+esc(CATS[k].fn)+'</div><ul>'+N.filter(n=>n.cat===k).map(n=>'<li><button data-id="'+n.id+'">'+esc(n.label)+'</button></li>').join('')+'</ul></div>').join('');
+
+let pick=id=>{sel=id?byId[id]:null;showPanel()};
+let focusLobe=()=>{};
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-id],[data-lobe]');if(!b)return;if(b.dataset.lobe)focusLobe(b.dataset.lobe);else pick(b.dataset.id||null)});
+document.getElementById('lobes').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){pick(b.dataset.id);fig.scrollIntoView({behavior:'smooth',block:'start'})}});
+chipsEl.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;on[k]=!on[k];if(sel&&sel.cat===k&&!on[k])pick(null);chips()});
+
+/* links: synapses between areas + nearest neighbours in the same lobe */
+function buildLinks(){
+  L=X.map(([a,b,why])=>({a,b,why,x:true,A:byId[a],B:byId[b]}));
+  const seen=new Set(L.map(l=>[l.a,l.b].sort().join()));
+  N.forEach(n=>{N.filter(m=>m.cat===n.cat&&m!==n).sort((p,q)=>p.p.distanceTo(n.p)-q.p.distanceTo(n.p)).slice(0,2).forEach(m=>{const k=[n.id,m.id].sort().join();if(seen.has(k))return;seen.add(k);L.push({a:n.id,b:m.id,why:'mesma região',x:false,A:n,B:m})})});
+}
+
+if(typeof THREE==='undefined'){
+  document.getElementById('load').textContent='Não foi possível carregar o 3D. A lista abaixo continua funcionando.';
+  N.forEach(n=>n.p={distanceTo:()=>0});buildLinks();chips();showPanel();
+}else{
+/* ---------- 3D ---------- */
+const cv=document.getElementById('cv');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,50);
+const pitchG=new THREE.Group(),yawG=new THREE.Group();pitchG.add(yawG);scene.add(pitchG);
+const gc=document.createElement('canvas');gc.width=gc.height=64;{const g=gc.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.7)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
+const TX=new THREE.CanvasTexture(gc);
+const ADD=THREE.AdditiveBlending;
+const rc=document.createElement('canvas');rc.width=rc.height=64;{const g=rc.getContext('2d');g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(32,32,28,0,7);g.stroke()}
+const RT=new THREE.CanvasTexture(rc);
+const tissue=new THREE.Color('#e7a9bd');
+const LC={front:CATS.sw.c,par:CATS.iot.c,occ:CATS.yt.c,temp:CATS.vida.c,cer:CATS.biz.c,stem:'#e7a9bd'};
+const CC=new THREE.Vector3(0,-.43,-.6);
+const pos=[],col=[],cand={front:[],par:[],occ:[],temp:[],cer:[]};
+const tc=new THREE.Color();
+const addPt=(x,y,z,lobe,b)=>{pos.push(x,y,z);tc.copy(tissue).lerp(new THREE.Color(LC[lobe]),.3).multiplyScalar(b);col.push(tc.r,tc.g,tc.b)};
+const dir=()=>{const u=Math.random()*2-1,a=Math.random()*Math.PI*2,s=Math.sqrt(1-u*u);return[s*Math.cos(a),u,s*Math.sin(a)]};
+const big=innerWidth>700;
+for(let i=0;i<(big?14000:9000);i++){
+  const [dx,dy,dz]=dir();
+  let x=dx*.7,y=dy*.6,z=dz*.98;if(y<0)y*=.72;if(dz<-.5)y*=.93;
+  const tb=Math.exp(-((dy+.4)**2)/.06-((dz-.05)**2)/.3)*Math.abs(dx);x*=1+.14*tb;y-=.08*tb;
+  const g=Math.sin(dx*14+Math.sin(dz*6)*2.2)*Math.sin(dz*12+dy*6)+.5*Math.sin(dy*18+dx*5+dz*3);
+  let r=1+.03*g;
+  const lobe=(Math.abs(dx)>.5&&dy<-.05&&dz>-.55&&dz<.6)?'temp':dz>.3?'front':dz<-.55?'occ':'par';
+  if(Math.abs(dx)>.5&&Math.abs(dy+.1-.3*dz)<.05&&dz>-.35&&dy<.2)r*=.93;
+  const t=1-Math.pow(Math.random(),4)*.2;
+  x*=r*t;y*=r*t;z*=r*t;
+  if(y>-.1){x+=(dx>=0?1:-1)*.035*Math.min(1,(y+.1)/.3);if(Math.abs(dx)<.08)y-=.06*(1-Math.abs(dx)/.08)}
+  addPt(x,y,z,lobe,(.3+.65*Math.max(0,(g+1.5)/3))*(t>.97?1:.5));
+  if(t>.99&&!(y<-.25&&Math.abs(dx)<.45))cand[lobe].push(new THREE.Vector3(x,y,z));
+}
+for(let i=0;i<(big?3200:2200);i++){
+  const [dx,dy,dz]=dir();const f=Math.sin(dy*38);let r=1+.035*f;if(Math.abs(dx)<.08)r*=.92;
+  const t=1-Math.pow(Math.random(),4)*.2;
+  const x=CC.x+dx*.5*r*t,y=CC.y+dy*.24*r*t,z=CC.z+dz*.32*r*t;
+  addPt(x,y,z,'cer',.35+.25*(f+1));
+  if(t>.99&&dz<.3&&(dy<.35||dz<-.4))cand.cer.push(new THREE.Vector3(x,y,z));
+}
+for(let i=0;i<700;i++){const h=Math.random(),a=Math.random()*Math.PI*2,rr=.12*(1-h*.3)*(.85+Math.random()*.15);addPt(Math.cos(a)*rr,-.3-h*.65,-.12-h*.12+Math.sin(a)*rr,'stem',.38)}
+const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+const brainMat=new THREE.PointsMaterial({size:.032,map:TX,vertexColors:true,transparent:true,depthWrite:false,blending:ADD,opacity:.95});
+yawG.add(new THREE.Points(bg,brainMat));
+
+/* neurons */
+const placed=[];
+N.forEach(n=>{const C=CATS[n.cat],cs=cand[C.lobe];let best=null,bd=-1;
+  for(let k=0;k<120;k++){const c=cs[(Math.random()*cs.length)|0];const d=placed.length?Math.min(...placed.map(p=>p.distanceTo(c))):9;if(d>bd){bd=d;best=c}}
+  placed.push(best);
+  const o=C.lobe==='cer'?CC:new THREE.Vector3();
+  n.nrm=best.clone().sub(o).normalize();n.p=best.clone().add(n.nrm.clone().multiplyScalar(.03));
+  n.col=new THREE.Color(C.c);
+  n.glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TX,color:n.col,blending:ADD,depthWrite:false,transparent:true}));n.glow.scale.setScalar(.2);n.glow.position.copy(n.p);
+  n.core=new THREE.Sprite(new THREE.SpriteMaterial({map:TX,color:new THREE.Color(C.c).lerp(new THREE.Color('#fff'),.6),blending:ADD,depthWrite:false,transparent:true}));n.core.scale.setScalar(.06);n.core.position.copy(n.p);
+  const seg=[];for(let b=0;b<6;b++){let d=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5);d.sub(n.nrm.clone().multiplyScalar(d.dot(n.nrm))).normalize();
+    const len=.05+Math.random()*.08,e=n.p.clone().add(d.clone().multiplyScalar(len));seg.push(n.p.x,n.p.y,n.p.z,e.x,e.y,e.z);
+    for(let f=0;f<2;f++){const d2=d.clone().add(new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(.9)).normalize();const e2=e.clone().add(d2.multiplyScalar(len*.55));seg.push(e.x,e.y,e.z,e2.x,e2.y,e2.z)}}
+  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(seg,3));
+  n.den=new THREE.LineSegments(dg,new THREE.LineBasicMaterial({color:n.col,transparent:true,opacity:.55,blending:ADD,depthWrite:false}));
+  yawG.add(n.den,n.glow,n.core);
+  if(n.links.length||n.st===4){n.ring=new THREE.Sprite(new THREE.SpriteMaterial({map:RT,color:n.col,blending:ADD,depthWrite:false,transparent:true}));n.ring.position.copy(n.p);n.ph=Math.random();yawG.add(n.ring)}
+  const el=document.createElement('div');el.className='lab';el.style.setProperty('--c',C.c);el.textContent=n.label;labs.appendChild(el);n.el=el;
+});
+buildLinks();
+/* axons */
+const GOLD=new THREE.Color('#ffd58a');
+L.forEach(l=>{const m=l.A.p.clone().add(l.B.p).multiplyScalar(.5);
+  const ctrl=l.x?m.clone().multiplyScalar(.35):(CATS[l.A.cat].lobe==='cer'?m.clone().sub(CC).multiplyScalar(1.15).add(CC):m.clone().multiplyScalar(1.12));
+  l.curve=new THREE.QuadraticBezierCurve3(l.A.p,ctrl,l.B.p);
+  l.base=l.x?.5:.28;
+  l.line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(l.curve.getPoints(48)),new THREE.LineBasicMaterial({color:l.x?GOLD:l.A.col,transparent:true,opacity:l.base,blending:ADD,depthWrite:false}));
+  yawG.add(l.line);l.ph=Math.random();l.sp=.25+Math.random()*.2;
+});
+const pg=new THREE.BufferGeometry(),pp=new Float32Array(L.length*6),pc=new Float32Array(L.length*6);
+L.forEach((l,i)=>{const c=l.x?GOLD:l.A.col;for(let j=0;j<2;j++){pc.set([c.r,c.g,c.b],(i*2+j)*3)}});
+pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('color',new THREE.BufferAttribute(pc,3));
+const pulses=new THREE.Points(pg,new THREE.PointsMaterial({size:.07,map:TX,vertexColors:true,transparent:true,depthWrite:false,blending:ADD}));yawG.add(pulses);
+/* lobe labels */
+const LL=[['sw',new THREE.Vector3(0,.5,.85)],['iot',new THREE.Vector3(0,.78,-.2)],['yt',new THREE.Vector3(0,.35,-1.02)],['vida',new THREE.Vector3(.82,-.38,.12)],['biz',new THREE.Vector3(0,-.75,-.85)]].map(([k,v])=>{
+  const el=document.createElement('div');el.className='lab lobe';el.style.setProperty('--c',CATS[k].c);el.textContent=CATS[k].ln;labs.appendChild(el);return{k,v,el}});
+
+/* view state */
+let yaw=Math.PI/2,pitch=.16,tYaw=yaw,tPitch=pitch,aim=false,zoom=1,base=4.3,idle=0,hover=null,W=1,H=1;
+const size=()=>{W=fig.clientWidth;H=fig.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();base=Math.max(4.1,1.2/(Math.tan(19*Math.PI/180)*cam.aspect)+.4)};
+const ro=new ResizeObserver(size);ro.observe(fig);size();cam.position.z=base;
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+pick=id=>{sel=id?byId[id]:null;
+  if(sel){if(!on[sel.cat]){on[sel.cat]=true;chips()}const p=sel.p;tYaw=Math.atan2(-p.x,p.z);tPitch=Math.max(-.8,Math.min(.8,Math.atan2(p.y,Math.hypot(p.x,p.z))));aim=true;zoom=.8}
+  else{aim=false;zoom=1}
+  showPanel()};
+focusLobe=k=>{if(!on[k]){on[k]=true;chips()}const v=LL.find(o=>o.k===k).v;tYaw=Math.atan2(-v.x,v.z);tPitch=Math.max(-.8,Math.min(.8,Math.atan2(v.y,Math.hypot(v.x,v.z))));aim=true;sel=null;zoom=.9;showPanel()};
+const lit=()=>{const s=new Set();if(sel){s.add(sel.id);nb(sel.id).forEach(o=>s.add(o.n.id))}return s};
+const v3=new THREE.Vector3();
+const scr=p=>{v3.copy(p).applyMatrix4(yawG.matrixWorld);const z=v3.z;v3.project(cam);return{x:(v3.x+1)/2*W,y:(1-v3.y)/2*H,z}};
+function frame(t){
+  const dt=1/60;
+  if(aim){yaw+=wrap(tYaw-yaw)*.07;pitch+=(tPitch-pitch)*.07}
+  else if(!drag&&!RM&&!sel&&(idle+=dt)>2.5)yaw+=.0022;
+  yawG.rotation.y=yaw;pitchG.rotation.x=pitch;{const off=(sel&&W<=860)?.5:0;pitchG.position.y+=(off-pitchG.position.y)*.08}
+  cam.position.z+=(base*zoom-cam.position.z)*.08;
+  scene.updateMatrixWorld();
+  const S=lit(),tt=t/1000;
+  L.forEach((l,i)=>{const v=on[l.A.cat]&&on[l.B.cat];l.line.visible=v;const hot=sel&&(l.a===sel.id||l.b===sel.id);
+    l.line.material.opacity=sel?(hot?1:.04):l.base;
+    for(let j=0;j<2;j++){let q=RM?.5:(tt*l.sp+l.ph+j*.5)%1;const p=l.curve.getPoint(q);const k=(i*2+j)*3;
+      if(!v||(sel&&!hot)){pp[k]=pp[k+1]=pp[k+2]=99}else{pp[k]=p.x;pp[k+1]=p.y;pp[k+2]=p.z}}});
+  pg.attributes.position.needsUpdate=true;
+  N.forEach(n=>{const v=on[n.cat];n.glow.visible=n.core.visible=n.den.visible=v;if(n.ring)n.ring.visible=v;n.el.style.display='none';if(!v)return;
+    const s=scr(n.p),face=Math.max(.25,Math.min(1,(s.z+.35)/.7)),dim=sel&&!S.has(n.id)?.15:1;
+    const beat=n===sel?1.5+.25*Math.sin(tt*5):n===hover?1.3:1;
+    n.glow.scale.setScalar(.2*beat);n.glow.material.opacity=face*dim;n.core.material.opacity=face*dim;n.den.material.opacity=.55*face*dim;if(n.ring){const k=RM?.4:(tt*.55+n.ph)%1;n.ring.scale.setScalar(.08+.3*k);n.ring.material.opacity=(1-k)*face*dim}
+    if((S.has(n.id)||n===hover)&&s.x>0&&s.x<W){n.el.style.display='block';n.el.classList.toggle('sel',n===sel);n.el.style.opacity=Math.max(.55,face);const hw=n.el.offsetWidth/2+6;n.el.style.transform='translate('+(Math.max(hw,Math.min(W-hw,s.x))|0)+'px,'+(s.y|0)+'px) translate(-50%,-150%)'}});
+  LL.forEach(o=>{const s=scr(o.v);const show=on[o.k]&&s.z>-.1&&!sel;o.el.style.display=show?'block':'none';if(show){o.el.style.opacity=Math.min(1,(s.z+.1)/.4);o.el.style.transform='translate('+(s.x|0)+'px,'+(s.y|0)+'px) translate(-50%,-50%)'}});
+  R.render(scene,cam);requestAnimationFrame(frame);
+}
+const nearest=(x,y)=>{let best=null,bs=1e9;N.forEach(n=>{if(!on[n.cat])return;const s=scr(n.p),d=Math.hypot(s.x-x,s.y-y);if(d<30){const sc=d-s.z*25;if(sc<bs){bs=sc;best=n}}});return best};
+const pts=new Map();let drag=false,moved=0,pinch=0;
+const rel=e=>{const r=fig.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+fig.addEventListener('pointerdown',e=>{fig.setPointerCapture(e.pointerId);pts.set(e.pointerId,rel(e));moved=0;drag=true;idle=0;fig.classList.add('grab');
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+fig.addEventListener('pointermove',e=>{const p=rel(e);
+  if(!pts.has(e.pointerId)){if(e.pointerType==='mouse'){hover=nearest(p.x,p.y);fig.classList.toggle('hov',!!hover)}return}
+  const o=pts.get(e.pointerId);pts.set(e.pointerId,p);
+  if(pts.size===1){const dx=p.x-o.x,dy=p.y-o.y;moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){aim=false;yaw+=dx*.008;pitch=Math.max(-1.1,Math.min(1.1,pitch+dy*.006))}}
+  else if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)zoom=Math.max(.45,Math.min(1.6,zoom*pinch/d));pinch=d;moved+=99}});
+const up=e=>{if(!pts.has(e.pointerId))return;const p=rel(e);pts.delete(e.pointerId);
+  if(!pts.size){drag=false;fig.classList.remove('grab');idle=0;if(moved<6){const n=nearest(p.x,p.y);pick(n?n.id:null)}}};
+fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
+fig.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(1.6,zoom*(1+e.deltaY*.001)))},{passive:false});
+document.getElementById('load').remove();
+chips();showPanel();requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
