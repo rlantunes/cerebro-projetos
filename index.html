@@ -128,6 +128,7 @@ const P=[
  ['kf','KF Restauri','biz','KF Restauri e Servizi: Google Business, placas de avaliação e site.'],
  ['gov','Fornecedor governo','biz','Virar fornecedor do governo brasileiro via pregão eletrônico, com sistema de automação.'],
  ['pisos','Partita IVA pisos','biz','Estudo para abrir partita IVA em Piacenza como instalador de pisos.'],
+ ['freela','Freelancer.com','biz','Pegar trabalhos no Freelancer.com: sistema semi-automático acha projetos e escreve propostas; o Claude executa e o Ronaldo revisa e entrega.'],
  ['dc','Data center EUA','vida','Vagas de Data Center Infrastructure nos EUA, só empresas que patrocinam visto.'],
  ['carp','Carpinteiro H-2B','vida','Currículo e candidatura à vaga de carpinteiro H-2B em Marlboro, NY.'],
  ['apleona','Apleona x Valtellina','vida','Comparação de crescimento, salário e benefícios entre as duas empresas.'],
@@ -143,7 +144,7 @@ const X=[
  ['info','msaas','nicho emagrecimento'],['canal','corte','cortes de vídeo'],['dark','serie','conteúdo feito com IA'],['canal','dark','YouTube'],
  ['curso','canal','conteúdo sobre IA'],['placas','bowling','placas QR/NFC'],['placas','kf','placas QR/NFC'],['bowling','kf','sites e Google Business'],
  ['fiscal','pisos','abrir atividade na Itália'],['fiscal','gov','MEI no Brasil'],['telecom','dc','carreira em telecom'],['apleona','dc','carreira'],
- ['carp','dc','vagas nos EUA'],['carp','pisos','trabalho com madeira'],['casal','piac','moradia na Itália'],['fly','voo','viagem com milhas'],['fire','dash','casa conectada'],['escola','info','venda na Kiwify/Hotmart'],['escola','curso','curso online'],['escola','fiscal','MEI no Brasil']
+ ['carp','dc','vagas nos EUA'],['carp','pisos','trabalho com madeira'],['casal','piac','moradia na Itália'],['fly','voo','viagem com milhas'],['fire','dash','casa conectada'],['escola','info','venda na Kiwify/Hotmart'],['escola','curso','curso online'],['escola','fiscal','MEI no Brasil'],['freela','gov','automação para achar oportunidades'],['freela','corte','edição de vídeo']
 ];
 const STG=['Ideia','Planejamento','Desenvolvimento','Protótipo','No ar'];
 const A='https://claude.ai/artifact/';
@@ -174,6 +175,7 @@ const S={
  kf:[3,'Site em prévia online, falta domínio e link de avaliação.',[['Site da KF Restauri (prévia)','https://rlantunes.github.io/kf-restauri-servizi-preview/','Site no ar']]],
  gov:[2,'Scanner de pregões com avisos e planilha pelo Telegram.'],
  pisos:[1,'Simulação de custos, INPS e faturamento.'],
+ freela:[1,'Modelo definido: Claude executa, Ronaldo revisa e entrega. Próximo passo: token da API do Freelancer.'],
  dc:[null,'Busca de vagas em andamento.'],carp:[null,'Currículo e candidatura preparados.'],apleona:[null,'Comparação feita.'],
  casal:[null,'Busca de apartamento em andamento.'],piac:[null,'Busca de aluguel em andamento.'],terreno:[null,'Avaliação do terreno pedida.'],
  fiscal:[null,'Decisão sobre a saída fiscal em aberto.'],voo:[null,'Viagem em planejamento.']
