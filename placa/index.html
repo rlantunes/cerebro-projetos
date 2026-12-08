@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Link de Avaliação Google · Placas QR/NFC</title>
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--tx:#f1f5f9;--mut:#94a3b8;--acc:#fbbf24;--ok:#22c55e;--err:#f87171;--blue:#60a5fa}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
+h1{font-size:20px;margin:0;line-height:1.2}
+h1 small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+h2{font-size:15px;margin:0 0 10px;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}
+input[type=text],input[type=password]{width:100%;padding:13px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1220;color:var(--tx);font-size:16px}
+input:focus{outline:2px solid var(--blue);outline-offset:0}
+.row{display:flex;gap:8px;align-items:center}
+.row>input{flex:1}
+button,.btn{appearance:none;border:0;border-radius:10px;padding:12px 14px;font-weight:600;font-size:15px;cursor:pointer;background:var(--blue);color:#0b1220;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px}
+button.sec,.btn.sec{background:#334155;color:var(--tx)}
+button.acc{background:var(--acc)}
+button.ok{background:var(--ok)}
+button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);min-height:38px;padding:8px 10px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.grid .full{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-top:10px}
+.chk input{width:20px;height:20px}
+.msg{font-size:14px;margin-top:10px;padding:10px 12px;border-radius:10px;display:none}
+.msg.show{display:block}
+.msg.err{background:#450a0a;color:#fecaca}
+.msg.ok{background:#052e16;color:#bbf7d0}
+.msg.info{background:#172554;color:#bfdbfe}
+.res{list-style:none;margin:10px 0 0;padding:0}
+.res li{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;background:#0b1220}
+.res li:hover,.res li:focus{border-color:var(--blue);outline:none}
+.res b{display:block;font-size:16px}
+.res span{display:block;color:var(--mut);font-size:13px}
+.res .st{color:var(--acc)}
+.link{word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;user-select:all}
+#qr{background:#fff;border-radius:12px;padding:14px;display:flex;justify-content:center;margin-top:10px}
+#qr img,#qr svg{width:min(260px,70vw);height:auto;display:block}
+.biz{font-size:18px;font-weight:700}
+.addr{color:var(--mut);font-size:14px}
+.hist li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:10px 0;cursor:pointer}
+.hist li:last-child{border:0}
+.hist small{color:var(--mut);display:block}
+.hist ul{list-style:none;margin:0;padding:0}
+details summary{cursor:pointer;color:var(--mut);font-size:14px}
+details[open] summary{margin-bottom:8px}
+ol.steps{padding-left:20px;margin:6px 0;font-size:14px;color:#cbd5e1}
+ol.steps li{margin-bottom:6px}
+a{color:var(--blue)}
+.hidden{display:none!important}
+.spin{width:18px;height:18px;border:3px solid #0b122055;border-top-color:#0b1220;border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.nfcwave{font-size:44px;text-align:center;animation:p 1.2s ease-in-out infinite}
+@keyframes p{50%{transform:scale(1.15);opacity:.6}}
+.tag{font-size:11px;padding:2px 6px;border-radius:6px;background:#334155;color:var(--mut);margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>⭐ Link de Avaliação Google<small>Para placas QR Code e NFC</small></h1>
+  <button class="ghost" id="btnCfg" aria-label="Configurações">⚙️</button>
+</header>
+
+<!-- CONFIG -->
+<section class="card hidden" id="cfg">
+  <h2>Configuração</h2>
+  <label for="apiKey">Chave da API do Google Maps</label>
+  <div class="row">
+    <input type="password" id="apiKey" placeholder="AIza..." autocomplete="off" spellcheck="false">
+    <button class="sec" id="btnShowKey" style="min-width:52px">👁</button>
+  </div>
+  <div class="grid"><button class="ok full" id="btnSaveKey">Salvar chave</button></div>
+  <p style="font-size:13px;color:var(--mut);margin:10px 0 4px">A chave fica salva só neste aparelho (não vai para o GitHub).</p>
+  <details>
+    <summary>Como conseguir a chave (5 minutos, uma vez só)</summary>
+    <ol class="steps">
+      <li>Abra <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> e crie um projeto (ex.: “placas”).</li>
+      <li>Ative <b>Maps JavaScript API</b> e <b>Places API (New)</b> em “APIs e serviços → Biblioteca”.</li>
+      <li>Em “Credenciais → Criar credenciais → Chave de API”, copie a chave.</li>
+      <li>Restrinja a chave: <b>Referenciadores HTTP</b> → <code>https://rlantunes.github.io/*</code>.</li>
+      <li>É preciso cadastrar um cartão no faturamento, mas o uso de busca de poucas lojas por mês fica dentro da cota gratuita.</li>
+    </ol>
+  </details>
+  <div class="msg" id="cfgMsg"></div>
+</section>
+
+<!-- BUSCA -->
+<section class="card" id="searchCard">
+  <h2>1 · Buscar estabelecimento</h2>
+  <label for="q">Nome do estabelecimento (+ cidade ajuda)</label>
+  <input type="text" id="q" placeholder="Ex.: Bowling Piacenza" enterkeyhint="search" autocomplete="off">
+  <label class="chk"><input type="checkbox" id="nearMe"> Priorizar perto de mim (usa o GPS)</label>
+  <div class="grid"><button class="full" id="btnSearch">🔎 Buscar</button></div>
+  <div class="msg" id="searchMsg"></div>
+  <ul class="res" id="results"></ul>
+  <details style="margin-top:10px">
+    <summary>Sem chave da API? Usar Place ID manual</summary>
+    <ol class="steps">
+      <li>Abra o <a href="https://developers.google.com/maps/documentation/javascript/examples/places-placeid-finder" target="_blank" rel="noopener">Place ID Finder do Google</a>, digite o nome e copie o código que começa com <code>ChIJ</code>.</li>
+      <li>Cole aqui embaixo:</li>
+    </ol>
+    <input type="text" id="manualId" placeholder="ChIJ..." spellcheck="false" autocomplete="off">
+    <input type="text" id="manualName" placeholder="Nome do estabelecimento (opcional)" style="margin-top:8px">
+    <div class="grid"><button class="sec full" id="btnManual">Gerar link com este Place ID</button></div>
+  </details>
+</section>
+
+<!-- RESULTADO -->
+<section class="card hidden" id="out">
+  <h2>2 · Link pronto</h2>
+  <div class="biz" id="outName"></div>
+  <div class="addr" id="outAddr"></div>
+  <div class="link" id="outLink"></div>
+  <div class="grid">
+    <button class="acc" id="btnCopy">📋 Copiar</button>
+    <a class="btn sec" id="btnTest" target="_blank" rel="noopener">🧪 Testar</a>
+    <button class="ok full" id="btnNfc">📲 Gravar na placa NFC</button>
+    <button class="sec" id="btnShare">📤 Enviar</button>
+    <button class="sec" id="btnWa">💬 WhatsApp</button>
+  </div>
+  <div id="qr" aria-label="QR Code do link"></div>
+  <div class="grid">
+    <button class="sec" id="btnPng">⬇️ QR em PNG</button>
+    <button class="sec" id="btnSvg">⬇️ QR em SVG</button>
+  </div>
+  <div class="msg" id="outMsg"></div>
+</section>
+
+<!-- NFC -->
+<section class="card hidden" id="nfcCard">
+  <h2>Gravando NFC</h2>
+  <div class="nfcwave">📶</div>
+  <p style="text-align:center;margin:6px 0 0">Encoste a placa NFC atrás do celular e segure até confirmar.</p>
+  <label class="chk"><input type="checkbox" id="nfcLock"> Bloquear a placa depois de gravar (permanente, ninguém mais altera)</label>
+  <div class="grid"><button class="sec full" id="btnNfcCancel">Cancelar</button></div>
+  <div class="msg" id="nfcMsg"></div>
+</section>
+
+<!-- HISTÓRICO -->
+<section class="card" id="histCard">
+  <h2>Histórico de placas</h2>
+  <div class="hist"><ul id="hist"></ul></div>
+  <p id="histEmpty" style="color:var(--mut);font-size:14px;margin:0">Nenhum link gerado ainda.</p>
+  <div class="grid">
+    <button class="ghost" id="btnCsv">Exportar CSV</button>
+    <button class="ghost" id="btnClear">Limpar histórico</button>
+  </div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reviewUrl=id=>'https://search.google.com/local/writereview?placeid='+encodeURIComponent(id);
+function msg(el,text,type){el.className='msg show '+(type||'info');el.innerHTML=text}
+function clearMsg(el){el.className='msg';el.innerHTML=''}
+
+let current=null; // {id,name,addr,url}
+let mapsReady=null; // promise
+
+/* ---------- CONFIG ---------- */
+function getKey(){return LS.get('gmapsKey','')}
+$('btnCfg').onclick=()=>{$('cfg').classList.toggle('hidden');$('apiKey').value=getKey()};
+$('btnShowKey').onclick=()=>{const i=$('apiKey');i.type=i.type==='password'?'text':'password'};
+$('btnSaveKey').onclick=()=>{
+  const k=$('apiKey').value.trim();
+  LS.set('gmapsKey',k);
+  if(k){msg($('cfgMsg'),'Chave salva. Recarregando…','ok');setTimeout(()=>location.reload(),700)}
+  else msg($('cfgMsg'),'Chave removida.','info');
+};
+if(!getKey()){$('cfg').classList.remove('hidden');msg($('cfgMsg'),'Primeira vez aqui? Cole a sua chave da API do Google Maps para a busca automática funcionar.','info')}
+
+/* ---------- GOOGLE MAPS ---------- */
+window.gm_authFailure=()=>{msg($('searchMsg'),'❌ A chave da API foi recusada pelo Google. Confira se a chave está certa, se as APIs <b>Maps JavaScript API</b> e <b>Places API (New)</b> estão ativas, e se o site <code>https://rlantunes.github.io/*</code> está liberado na restrição da chave.','err');mapsReady=null};
+function loadMaps(){
+  if(mapsReady)return mapsReady;
+  const key=getKey();
+  if(!key)return Promise.reject(new Error('NOKEY'));
+  mapsReady=new Promise((res,rej)=>{
+    window.__gmInit=()=>res();
+    const s=document.createElement('script');
+    s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&v=weekly&loading=async&language=pt-BR&callback=__gmInit';
+    s.async=true;s.onerror=()=>{mapsReady=null;rej(new Error('LOAD'))};
+    document.head.appendChild(s);
+  });
+  return mapsReady;
+}
+function getPos(){return new Promise(r=>{if(!navigator.geolocation)return r(null);navigator.geolocation.getCurrentPosition(p=>r({lat:p.coords.latitude,lng:p.coords.longitude}),()=>r(null),{timeout:8000,maximumAge:300000})})}
+
+async function search(){
+  const q=$('q').value.trim();
+  const out=$('results');out.innerHTML='';clearMsg($('searchMsg'));
+  if(!q){msg($('searchMsg'),'Digite o nome do estabelecimento.','err');return}
+  if(!getKey()){$('cfg').classList.remove('hidden');msg($('searchMsg'),'Falta a chave da API (botão ⚙️). Ou use o Place ID manual logo abaixo.','err');return}
+  const b=$('btnSearch');b.disabled=true;b.innerHTML='<span class="spin"></span> Buscando…';
+  try{
+    await loadMaps();
+    const {Place}=await google.maps.importLibrary('places');
+    const req={textQuery:q,fields:['displayName','formattedAddress','rating','userRatingCount','businessStatus'],maxResultCount:8};
+    if($('nearMe').checked){const p=await getPos();if(p)req.locationBias={center:p,radius:20000}}
+    const {places}=await Place.searchByText(req);
+    if(!places||!places.length){msg($('searchMsg'),'Nada encontrado. Tente acrescentar a cidade (ex.: “Pizzaria Roma Piacenza”).','info');return}
+    places.forEach(p=>{
+      const li=document.createElement('li');li.tabIndex=0;
+      const st=p.rating?'⭐ '+p.rating.toFixed(1)+' ('+(p.userRatingCount||0)+' avaliações)':'Sem avaliações ainda';
+      const closed=p.businessStatus&&p.businessStatus!=='OPERATIONAL'?' <span class="tag">fechado</span>':'';
+      li.innerHTML='<b>'+esc(p.displayName)+closed+'</b><span>'+esc(p.formattedAddress)+'</span><span class="st">'+st+'</span>';
+      const pick=()=>select({id:p.id,name:p.displayName,addr:p.formattedAddress||''});
+      li.onclick=pick;li.onkeydown=e=>{if(e.key==='Enter')pick()};
+      out.appendChild(li);
+    });
+    msg($('searchMsg'),'Toque no estabelecimento certo para gerar o link.','info');
+  }catch(e){
+    console.error(e);
+    let t='Erro na busca: '+esc(e.message||e);
+    if(e.message==='LOAD')t='Não consegui carregar o Google Maps. Verifique a internet.';
+    if(/not activated|ApiNotActivated|PERMISSION_DENIED|403/i.test(e.message||''))t='❌ A <b>Places API (New)</b> não está ativa para esta chave. Ative em console.cloud.google.com → APIs e serviços → Biblioteca.';
+    msg($('searchMsg'),t,'err');
+  }finally{b.disabled=false;b.innerHTML='🔎 Buscar'}
+}
+$('btnSearch').onclick=search;
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+
+$('btnManual').onclick=()=>{
+  const id=$('manualId').value.trim().replace(/^place_id:/i,'');
+  if(!/^[A-Za-z0-9_-]{10,}$/.test(id)){msg($('searchMsg'),'Esse Place ID não parece válido. Ele costuma começar com “ChIJ”.','err');return}
+  select({id,name:$('manualName').value.trim()||'Estabelecimento',addr:'Place ID: '+id});
+};
+
+/* ---------- RESULTADO ---------- */
+function select(p){
+  current={...p,url:reviewUrl(p.id)};
+  $('outName').textContent=current.name;
+  $('outAddr').textContent=current.addr;
+  $('outLink').textContent=current.url;
+  $('btnTest').href=current.url;
+  drawQr(current.url);
+  clearMsg($('outMsg'));
+  $('out').classList.remove('hidden');
+  $('out').scrollIntoView({behavior:'smooth',block:'start'});
+  addHist(current);
+}
+let qrObj=null;
+function drawQr(url){
+  qrObj=qrcode(0,'M');qrObj.addData(url);qrObj.make();
+  $('qr').innerHTML=qrObj.createSvgTag({cellSize:8,margin:2,scalable:true});
+}
+function fileName(ext){return 'avaliacao-'+(current.name||'google').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()+'.'+ext}
+function download(href,name){const a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+$('btnSvg').onclick=()=>{const svg=qrObj.createSvgTag({cellSize:10,margin:4});download(URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),fileName('svg'))};
+$('btnPng').onclick=()=>{
+  const n=qrObj.getModuleCount(),m=4,size=1200,cell=size/(n+2*m);
+  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,size,size);x.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qrObj.isDark(r,k))x.fillRect(Math.floor((k+m)*cell),Math.floor((r+m)*cell),Math.ceil(cell),Math.ceil(cell));
+  download(c.toDataURL('image/png'),fileName('png'));
+};
+$('btnCopy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(current.url);msg($('outMsg'),'✅ Link copiado!','ok')}
+  catch(e){const r=document.createRange();r.selectNodeContents($('outLink'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg($('outMsg'),'Link selecionado — toque em “Copiar”.','info')}
+};
+$('btnShare').onclick=async()=>{
+  const data={title:'Avalie '+current.name+' no Google',text:'Deixe sua avaliação para '+current.name+':',url:current.url};
+  if(navigator.share){try{await navigator.share(data)}catch(e){}}else $('btnCopy').click();
+};
+$('btnWa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent('Link de avaliação Google de '+current.name+':\n'+current.url),'_blank')};
+
+/* ---------- NFC ---------- */
+let nfcAbort=null;
+$('btnNfc').onclick=async()=>{
+  if(!('NDEFReader' in window)){
+    msg($('outMsg'),'Este navegador não grava NFC. Use o <b>Chrome no Android</b> com o NFC ligado. No iPhone, copie o link e grave com o app gratuito <b>NFC Tools</b> (Escrever → Adicionar registro → URL).','err');return;
+  }
+  $('nfcCard').classList.remove('hidden');clearMsg($('nfcMsg'));
+  $('nfcCard').scrollIntoView({behavior:'smooth',block:'center'});
+  nfcAbort=new AbortController();
+  try{
+    const ndef=new NDEFReader();
+    await ndef.write({records:[{recordType:'url',data:current.url}]},{signal:nfcAbort.signal,overwrite:true});
+    let extra='';
+    if($('nfcLock').checked){
+      if(confirm('Bloquear a placa para sempre? Depois disso ela não poderá ser regravada.')){
+        msg($('nfcMsg'),'Gravado. Encoste de novo para bloquear…','info');
+        await ndef.makeReadOnly({signal:nfcAbort.signal});extra=' e bloqueada';
+      }
+    }
+    msg($('nfcMsg'),'✅ Placa gravada'+extra+'! Teste encostando um celular nela.','ok');
+    markNfc(current.id);
+    if(navigator.vibrate)navigator.vibrate(200);
+  }catch(e){
+    if(e.name==='AbortError')msg($('nfcMsg'),'Gravação cancelada.','info');
+    else if(e.name==='NotAllowedError')msg($('nfcMsg'),'Permissão de NFC negada. Libere o NFC para este site nas configurações do Chrome.','err');
+    else if(e.name==='NotSupportedError')msg($('nfcMsg'),'NFC desligado ou indisponível. Ligue o NFC nas configurações do Android.','err');
+    else msg($('nfcMsg'),'Erro ao gravar: '+esc(e.message||e.name)+'. Tente encostar de novo, segurando parado.','err');
+  }
+};
+$('btnNfcCancel').onclick=()=>{if(nfcAbort)nfcAbort.abort();$('nfcCard').classList.add('hidden')};
+
+/* ---------- HISTÓRICO ---------- */
+function addHist(p){
+  const h=LS.get('hist',[]).filter(x=>x.id!==p.id);
+  h.unshift({id:p.id,name:p.name,addr:p.addr,url:p.url,date:new Date().toISOString(),nfc:false});
+  LS.set('hist',h.slice(0,200));renderHist();
+}
+function markNfc(id){const h=LS.get('hist',[]);const x=h.find(i=>i.id===id);if(x){x.nfc=true;LS.set('hist',h);renderHist()}}
+function renderHist(){
+  const h=LS.get('hist',[]);const ul=$('hist');ul.innerHTML='';
+  $('histEmpty').classList.toggle('hidden',h.length>0);
+  h.forEach(x=>{
+    const li=document.createElement('li');
+    li.innerHTML='<div><b>'+esc(x.name)+'</b>'+(x.nfc?'<span class="tag">NFC ✓</span>':'')+'<small>'+esc(x.addr)+'</small><small>'+new Date(x.date).toLocaleString('pt-BR')+'</small></div><span>›</span>';
+    li.onclick=()=>select({id:x.id,name:x.name,addr:x.addr});
+    ul.appendChild(li);
+  });
+}
+$('btnCsv').onclick=()=>{
+  const h=LS.get('hist',[]);if(!h.length)return;
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const csv='﻿Nome;Endereço;Place ID;Link de avaliação;NFC gravado;Data\n'+h.map(x=>[x.name,x.addr,x.id,x.url,x.nfc?'sim':'não',new Date(x.date).toLocaleString('pt-BR')].map(q).join(';')).join('\n');
+  download(URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),'placas-avaliacao.csv');
+};
+$('btnClear').onclick=()=>{if(confirm('Apagar todo o histórico deste aparelho?')){LS.set('hist',[]);renderHist()}};
+renderHist();
+</script>
+</body>
+</html>
