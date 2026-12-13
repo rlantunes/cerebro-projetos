@@ -90,7 +90,7 @@ a.open:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <aside id="panel"></aside>
 </section>
 <section class="band"><div class="lobes" id="lobes"></div></section>
-<footer class="band">Mapa criado a partir do índice de projetos salvo em 1 de dezembro de 2026. A divisão por lobos é simbólica, inspirada na função de cada região.</footer>
+<footer class="band">Mapa criado a partir do índice de projetos, atualizado em 13 de dezembro de 2026. A divisão por lobos é simbólica, inspirada na função de cada região.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -111,11 +111,13 @@ const P=[
  ['msaas','Micro-SaaS emagrecimento','sw','Software no nicho de emagrecimento e vida saudável.'],
  ['telecom','TelecomPro','sw','Marketplace para profissionais de telecomunicações.'],
  ['fly','FlySmart AI','sw','Projeto Viaje com Milhas.'],
+ ['amigo','Amigo Chocolate','sw','Sorteio online do Amigo Chocolate de Natal da Avivamento Chiesa Evangelica: um link para o grupo, cada um toca no seu nome, cria um PIN e vê quem tirou. Ninguém vê o resultado dos outros.'],
  ['adblock','ESP32 bloqueador','iot','ESP32 que bloqueia publicidade via DNS para todos os aparelhos do Wi-Fi.'],
  ['iot','ESP-01S e UniFi','iot','Automação com módulos ESP e configuração da rede UniFi.'],
  ['home','Immich e VPN','iot','Infraestrutura self-hosted em casa: Immich, acesso remoto e VPN.'],
  ['casa','Projeto casa 10x25','iot','Projetos elétrico, hidráulico e de telecom para uma casa em terreno 10x25 m, com sala técnica e rack UniFi.'],
  ['ford','Ford Focus OBD2','iot','Ford Focus 1.6 TDCi 2006 que não liga; ideia de diagnóstico com ESP32 e OBD2.'],
+ ['stufa','Stufa a pellet ESP32','iot','Controle da stufa LVZ Karin 9 com ESP32 e ESPHome: infravermelho imitando o controle remoto e porta serial da placa Micronova.'],
  ['canal','Meu canal YouTube','yt','Canal pessoal com o objetivo de ganhar seguidores e começar a monetizar.'],
  ['dark','Canal dark infantil','yt','Canal YouTube infantil com vídeos diários em vários idiomas, produzidos por agentes de IA.'],
  ['serie','Séries IA Instagram','yt','Página no Instagram em italiano no modelo Séries que Viciam.'],
@@ -144,7 +146,7 @@ const X=[
  ['info','msaas','nicho emagrecimento'],['canal','corte','cortes de vídeo'],['dark','serie','conteúdo feito com IA'],['canal','dark','YouTube'],
  ['curso','canal','conteúdo sobre IA'],['placas','bowling','placas QR/NFC'],['placas','kf','placas QR/NFC'],['bowling','kf','sites e Google Business'],
  ['fiscal','pisos','abrir atividade na Itália'],['fiscal','gov','MEI no Brasil'],['telecom','dc','carreira em telecom'],['apleona','dc','carreira'],
- ['carp','dc','vagas nos EUA'],['carp','pisos','trabalho com madeira'],['casal','piac','moradia na Itália'],['fly','voo','viagem com milhas'],['fire','dash','casa conectada'],['escola','info','venda na Kiwify/Hotmart'],['escola','curso','curso online'],['escola','fiscal','MEI no Brasil'],['freela','gov','automação para achar oportunidades'],['freela','corte','edição de vídeo']
+ ['carp','dc','vagas nos EUA'],['carp','pisos','trabalho com madeira'],['casal','piac','moradia na Itália'],['fly','voo','viagem com milhas'],['fire','dash','casa conectada'],['escola','info','venda na Kiwify/Hotmart'],['escola','curso','curso online'],['escola','fiscal','MEI no Brasil'],['freela','gov','automação para achar oportunidades'],['freela','corte','edição de vídeo'],['stufa','adblock','ESP32'],['stufa','dash','casa conectada'],['amigo','multi','Supabase'],['amigo','bowling','site no GitHub Pages']
 ];
 const STG=['Ideia','Planejamento','Desenvolvimento','Protótipo','No ar'];
 const A='https://claude.ai/artifact/';
@@ -158,11 +160,13 @@ const S={
  msaas:[2,'Protótipo do CheckFit iniciado.'],
  telecom:[2,'Node.js, React, PostgreSQL e Docker.'],
  fly:[3,'Protótipo completo: busca, Price AI, calendário de tarifas e calculadora de milhas.'],
+ amigo:[4,'No ar no GitHub Pages, com banco Supabase "amigo-chocolate". Testado e com o banco limpo, pronto para o sorteio de verdade.',[['Sorteio Amigo Chocolate','https://rlantunes.github.io/amigo-chocolate/','Site no ar']]],
  adblock:[1,'Planejado para a rede Starlink na Itália.'],
  iot:[4,'Relé ESP-01S ligando o PC pela Alexa; ESP32 com radar de voos.'],
  home:[4,'Immich no Windows com acesso remoto via Tailscale.'],
  casa:[1,'Projetos elétrico, hidráulico e de telecom em documento.',[['Projeto completo da casa',A+'5c1G3T4FK8x8vD38vSYPJt','Documento']]],
  ford:[1,'Carro no mecânico; suspeita na bomba. App de diagnóstico ainda no papel.'],
+ stufa:[1,'Guia e arquivos ESPHome prontos para as duas opções; próximo passo: comprar o controle remoto Micronova e as peças.',[['Guia: ESP32 na stufa a pellet',A+'18nHTogD7rKFmwr1H4cZZ1','Documento']]],
  canal:[4,'Publicando Shorts de recortes políticos.',[['Recortes Políticos em Foco','https://www.youtube.com/@RecortesPoliticosemFoco','Canal no YouTube'],['Análise do canal',A+'TXrnxgnZueHR1f3tRsSVpa','Documento']]],
  dark:[2,'Canal Pingo: agentes de IA produzindo no Mac.',[['Escritório do Canal Pingo',A+'LSKUS3NWEyoAXnLYygahLY','Painel dos agentes'],['Plano de produção',A+'EUeLtoA1Fgtw4AbuM9QSYD','Quadro']]],
  serie:[2,'Landing page e primeiro episódio prontos.',[['Landing page Tu Decidi',A+'2FANQRNYxxEbrZAVqf6MQ5','Design'],['Episódio 1: Le chiavi della suocera',A+'Q27oMW7csJrBFRxDzpHXyg','Roteiro']]],
