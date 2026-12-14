@@ -90,7 +90,7 @@ a.open:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <aside id="panel"></aside>
 </section>
 <section class="band"><div class="lobes" id="lobes"></div></section>
-<footer class="band">Mapa criado a partir do índice de projetos, atualizado em 13 de dezembro de 2026. A divisão por lobos é simbólica, inspirada na função de cada região.</footer>
+<footer class="band">Mapa criado a partir do índice de projetos, atualizado em 14 de dezembro de 2026. A divisão por lobos é simbólica, inspirada na função de cada região.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -138,7 +138,8 @@ const P=[
  ['piac','Aluguel Piacenza','vida','Busca de apartamento para alugar em Piacenza.'],
  ['terreno','Terreno Cabreúva','vida','Valor de mercado de um terreno de 3000 m² no Cururu, Cabreúva.'],
  ['fiscal','Fiscal Brasil-Itália','vida','Saída fiscal do Brasil, MEI e aluguel da casa no Brasil.'],
- ['voo','Voo Milão-GRU','vida','Viagem de Milão para Guarulhos com assento de espaço extra.']
+ ['voo','Voo Milão-GRU','vida','Viagem de Milão para Guarulhos com assento de espaço extra.'],
+ ['voo28','Rastreador voos família','vida','Rastreador semanal de passagens Milão–Guarulhos ida e volta para 4 pessoas: dez/2027–jan/2028 ou jun–jul/2028, de preferência com assentos de espaço extra.']
 ];
 const X=[
  ['robo','mercado','mercado financeiro'],['robo','adblock','ESP32'],['ford','adblock','ESP32'],['robo','iot','ESP e alertas'],
@@ -146,7 +147,7 @@ const X=[
  ['info','msaas','nicho emagrecimento'],['canal','corte','cortes de vídeo'],['dark','serie','conteúdo feito com IA'],['canal','dark','YouTube'],
  ['curso','canal','conteúdo sobre IA'],['placas','bowling','placas QR/NFC'],['placas','kf','placas QR/NFC'],['bowling','kf','sites e Google Business'],
  ['fiscal','pisos','abrir atividade na Itália'],['fiscal','gov','MEI no Brasil'],['telecom','dc','carreira em telecom'],['apleona','dc','carreira'],
- ['carp','dc','vagas nos EUA'],['carp','pisos','trabalho com madeira'],['casal','piac','moradia na Itália'],['fly','voo','viagem com milhas'],['fire','dash','casa conectada'],['escola','info','venda na Kiwify/Hotmart'],['escola','curso','curso online'],['escola','fiscal','MEI no Brasil'],['freela','gov','automação para achar oportunidades'],['freela','corte','edição de vídeo'],['stufa','adblock','ESP32'],['stufa','dash','casa conectada'],['amigo','multi','Supabase'],['amigo','bowling','site no GitHub Pages']
+ ['carp','dc','vagas nos EUA'],['carp','pisos','trabalho com madeira'],['casal','piac','moradia na Itália'],['fly','voo','viagem com milhas'],['fire','dash','casa conectada'],['escola','info','venda na Kiwify/Hotmart'],['escola','curso','curso online'],['escola','fiscal','MEI no Brasil'],['freela','gov','automação para achar oportunidades'],['freela','corte','edição de vídeo'],['stufa','adblock','ESP32'],['stufa','dash','casa conectada'],['amigo','multi','Supabase'],['amigo','bowling','site no GitHub Pages'],['voo28','voo','Milão–Guarulhos'],['voo28','fly','passagens e milhas']
 ];
 const STG=['Ideia','Planejamento','Desenvolvimento','Protótipo','No ar'];
 const A='https://claude.ai/artifact/';
@@ -182,7 +183,8 @@ const S={
  freela:[1,'Modelo definido: Claude executa, Ronaldo revisa e entrega. Próximo passo: token da API do Freelancer.'],
  dc:[null,'Busca de vagas em andamento.'],carp:[null,'Currículo e candidatura preparados.'],apleona:[null,'Comparação feita.'],
  casal:[null,'Busca de apartamento em andamento.'],piac:[null,'Busca de aluguel em andamento.'],terreno:[null,'Avaliação do terreno pedida.'],
- fiscal:[null,'Decisão sobre a saída fiscal em aberto.'],voo:[null,'Viagem em planejamento.']
+ fiscal:[null,'Decisão sobre a saída fiscal em aberto.'],voo:[null,'Viagem em planejamento.'],
+ voo28:[1,'Tarefa agendada toda quarta à noite. Vendas para dez/2027 abrem por volta de dez/2026–jan/2027; para jun/2028, por volta de jun–jul/2027.']
 };
 const ck=Object.keys(CATS);
 const on=Object.fromEntries(ck.map(k=>[k,true]));
